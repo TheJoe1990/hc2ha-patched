@@ -8,7 +8,8 @@ plugins {
 
 val keystorePropertiesFile = rootProject.file("app/keystore/keystore.properties")
 val keystoreProperties = Properties()
-keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+// Claude-assisted patch: keystore optional, so debug builds work without the author's signing key
+if (keystorePropertiesFile.exists()) keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 
 android {
     signingConfigs {
@@ -46,7 +47,7 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             applicationIdSuffix = ".debug"
-            signingConfig = signingConfigs["release"]
+            if (!keystoreProperties.isEmpty) signingConfig = signingConfigs["release"]
         }
     }
     compileOptions {
