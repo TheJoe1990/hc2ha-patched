@@ -1,3 +1,6 @@
+> **Fork note:** this fork was patched by Claude (an AI), so a robot did the typing and a human (TheJoe1990) did the worrying. All the real work is AyraHikari's original app.
+> Changes: TLS certificates are verified (the original trusted any certificate, so the HA token could be intercepted), the update check to ayra.eu.org is removed, and each exercise session now carries a `summary` (distance, calories, steps, avg/max/min heart rate) plus its `source` app. CI builds a debug APK on every push.
+
 # Health Connect to Home Assistant
 
 Easily export your Health Connect data to Home Assistant and visualize it with beautiful charts.

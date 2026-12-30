@@ -107,6 +107,8 @@ class HealthData(
                     "exerciseType" to session.exerciseType.toString(),
                     "exerciseName" to session.exerciseType.toExerciseName(),
                     "title" to session.title,
+                    "source" to session.metadata.dataOrigin.packageName,
+                    "summary" to hc.getSessionSummary(session.startTime, session.endTime),
                     "notes" to session.notes,
                     "segments" to
                         session.segments.map {

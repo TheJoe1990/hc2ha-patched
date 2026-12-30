@@ -126,6 +126,6 @@ class Requests(
 }
 
 var app =
-    Requests(allowInsecure = true).apply {
+    Requests(allowInsecure = false) // Claude-assisted patch: verify TLS so the HA token cannot be intercepted.apply {
         defaultHeaders = mapOf("User-Agent" to USER_AGENT)
     }

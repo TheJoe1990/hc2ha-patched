@@ -41,6 +41,7 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import me.ayra.ha.healthconnect.data.DEFAULT_SYNC_DAYS
@@ -263,6 +264,41 @@ class HealthConnectManager(
             }
         return fetchedData.records
     }
+
+    // Claude-assisted patch: per-workout totals (distance, calories, steps, heart rate) over the session window
+    suspend fun getSessionSummary(
+        start: Instant,
+        end: Instant,
+    ): Map<String, Any?> =
+        try {
+            val r =
+                healthConnectClient.aggregate(
+                    AggregateRequest(
+                        metrics =
+                            setOf(
+                                DistanceRecord.DISTANCE_TOTAL,
+                                TotalCaloriesBurnedRecord.ENERGY_TOTAL,
+                                ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL,
+                                StepsRecord.COUNT_TOTAL,
+                                HeartRateRecord.BPM_AVG,
+                                HeartRateRecord.BPM_MAX,
+                                HeartRateRecord.BPM_MIN,
+                            ),
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                    ),
+                )
+            mapOf(
+                "distanceMeters" to r[DistanceRecord.DISTANCE_TOTAL]?.inMeters,
+                "totalKcal" to r[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories,
+                "activeKcal" to r[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories,
+                "steps" to r[StepsRecord.COUNT_TOTAL],
+                "hrAvg" to r[HeartRateRecord.BPM_AVG],
+                "hrMax" to r[HeartRateRecord.BPM_MAX],
+                "hrMin" to r[HeartRateRecord.BPM_MIN],
+            )
+        } catch (e: Exception) {
+            mapOf("summaryError" to e.message.toString())
+        }
 
     suspend fun getExerciseSessions(days: Long = DEFAULT_SYNC_DAYS): List<ExerciseSessionRecord>? {
         val currentZoneId = ZoneId.systemDefault()

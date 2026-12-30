@@ -107,7 +107,6 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        initializeGlideWithUnsafeOkHttp(this)
 
         binding.bottomNav.doOnLayout {
             bottomNavHeight = it.height
@@ -215,7 +214,7 @@ class MainActivity : AppCompatActivity() {
         hc = HealthConnectManager(this)
 
         promptForNotificationPermissionIfNeeded()
-        checkForUpdates()
+        // Claude-assisted patch: update check to ayra.eu.org removed
 
         thread {
             ioSafe {
